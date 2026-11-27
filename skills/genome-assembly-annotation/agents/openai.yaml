@@ -1,0 +1,4 @@
+interface:
+  display_name: "基因组组装与注释"
+  short_description: "配置、检查和运行 Python 与 Docker 基因组组装、质量评估及注释流程"
+  default_prompt: "使用 $genome-assembly-annotation，根据我的测序数据检查配置并运行所需的基因组组装、评估与注释步骤。"

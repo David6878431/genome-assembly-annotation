@@ -1,24 +1,28 @@
-# genomeT2T
+# 基因组组装与注释
+
+Genome Assembly and Annotation（原名 genomeT2T）是一套面向真核生物的可配置工作流，覆盖基因组组装、质量评估、结构注释和功能注释。支持 Python 命令行与 Docker 或已有 Linux 生信环境。项目名称描述工作流用途，组装是否达到 T2T 需依据实际产物独立验证。
+
+为兼容已有安装与分析记录，Python 包、命令及导入名仍为 `genomet2t`，默认配置名仍为 `genomeT2T.toml`，日志仍位于 `.genomet2t/runs/`；现有镜像标签与容器路径继续沿用。
 
 现在也提供可安装的 Python 包 `genomet2t`（Python 3.11+），统一管理配置、步骤选择、Docker 调用和运行日志。Python 包会携带现有 Shell 分析脚本，组装和注释仍由镜像中的生信软件执行。
 
 > **Docker 镜像获取：** 使用 Docker 运行本流程需要相应的生信镜像。需要 Docker 镜像，请联系 [1394248709@qq.com](mailto:1394248709@qq.com)。镜像文件单独提供，未包含在 GitHub 仓库或 Python 安装包中。
 
-## Codex 技能：GenomeT2T 组装助手
+## Codex 技能：基因组组装与注释
 
-仓库的 [`skills/genome-t2t/`](skills/genome-t2t/) 提供配套技能，包含 [SKILL.md](skills/genome-t2t/SKILL.md)、配置和流程参考、启动器以及 `genomet2t 0.1.0` wheel。保持该目录完整，复制到本机的 `~/.codex/skills/genome-t2t/`（Windows 对应用户目录下的 `.codex/skills/genome-t2t/`）后，即可作为本地技能使用。
+仓库的 [`skills/genome-assembly-annotation/`](skills/genome-assembly-annotation/) 提供配套技能，包含 [SKILL.md](skills/genome-assembly-annotation/SKILL.md)、配置和流程参考、启动器以及 `genomet2t 0.1.1` wheel。保持该目录完整，复制到本机的 `~/.codex/skills/genome-assembly-annotation/`（Windows 对应用户目录下的 `.codex/skills/genome-assembly-annotation/`）后，即可作为本地技能使用。
 
 调用示例：
 
 ```text
-$genome-t2t 帮我检查 HiFi 组装配置，并预览 Docker 运行命令。
+$genome-assembly-annotation 帮我检查 HiFi 组装配置，并预览 Docker 运行命令。
 ```
 
 也可直接验证仓库内的技能入口，需 Python 3.11+：
 
 ```bash
-python skills/genome-t2t/scripts/launch.py --version
-python skills/genome-t2t/scripts/launch.py stages
+python skills/genome-assembly-annotation/scripts/launch.py --version
+python skills/genome-assembly-annotation/scripts/launch.py stages
 ```
 
 启动器使用随附 wheel，不需要先全局安装 Python 包；真实分析仍需 Docker 或已配好的 Linux 生信软件环境。技能会区分组装分支和必需参数，并保留 Hi-C 人工校正环节。
@@ -29,7 +33,7 @@ python skills/genome-t2t/scripts/launch.py stages
 
 ```bash
 python -m pip install .
-# 或：python -m pip install genomet2t-0.1.0-py3-none-any.whl
+# 或：python -m pip install genomet2t-0.1.1-py3-none-any.whl
 genomet2t --version
 genomet2t stages
 genomet2t init genomeT2T.toml
@@ -92,7 +96,7 @@ Python API 也可导入：`from genomet2t import load_config, get_stage`，执�
 
 TOML 是 Python 命令的配置格式。下文的 `config.sh` 和 `00.docker.sh` 用于直接运行旧 Shell 入口；两种入口可以选择其中一种。Python 命令会将 TOML 转为临时 Shell 配置并传入分析步骤，无需手动再维护一份 `config.sh`。
 
-面向真核生物的 T2T 基因组组装与注释脚本。流程按阶段运行，支持 HiFi、ONT、Illumina、Hi-C 和 RNA-seq 数据；每个样本的路径、物种信息和分析参数集中写在 `config.sh`，运行脚本会在所需参数或文件缺失时停止并报错。
+面向真核生物的基因组组装与注释脚本。流程按阶段运行，支持 HiFi、ONT、Illumina、Hi-C 和 RNA-seq 数据；每个样本的路径、物种信息和分析参数集中写在 `config.sh`，运行脚本会在所需参数或文件缺失时停止并报错。
 
 本仓库提供流程脚本，不包含测序数据、参考基因组、数据库、容器镜像或第三方辅助程序。脚本主要按 `omicsclass/genome-t2t:v1.0` 和 `omicsclass/genome-annotation:v1.0` 镜像中的软件布局编写；运行前要确认所用镜像具备相应软件和数据库。`/share/work/biosoft` 是原镜像中的软件目录，其他镜像需在配置中更新工具路径。
 

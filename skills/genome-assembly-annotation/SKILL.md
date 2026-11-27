@@ -1,22 +1,24 @@
 ---
-name: genome-t2t
-description: 配置、检查和运行 genomeT2T 的 Python/Docker 基因组组装、评估与注释流程，解释对应运行日志和结果。用于操作 genomeT2T 包、它的 TOML 配置或同名流程脚本；不用于无关的通用生物学问答。
+name: genome-assembly-annotation
+description: 配置、检查和运行“基因组组装与注释”（原 genomeT2T）的 Python/Docker 工作流，解释组装、评估与注释日志和结果。用于 genomet2t 包、TOML 配置和配套流程脚本；不用于无关的通用生物学问答。
 ---
 
-# GenomeT2T 组装助手
+# 基因组组装与注释
 
-把用户的数据和目标转成明确的配置及流程步骤，执行已获授权的工作，并依据真实产物解释结果。此技能附带 `genomet2t 0.1.0`，生信分析仍由外部软件或 Docker 镜像执行。
+把用户的数据和目标转成明确的配置及流程步骤，执行已获授权的工作，并依据真实产物解释结果。此技能附带 `genomet2t 0.1.1`，生信分析仍由外部软件或 Docker 镜像执行。
+
+项目现名为“基因组组装与注释”（Genome Assembly and Annotation），原名 genomeT2T。兼容包与命令名 `genomet2t`、默认配置 `genomeT2T.toml`、日志目录 `.genomet2t` 和镜像标签保持原有约定。
 
 ## 入口
 
-使用 Python 3.11+ 运行本技能目录下的 `scripts/launch.py`，后面直接跟 genomeT2T 子命令。启动器从 `assets/` 中读取随附 wheel，在临时目录加载，不安装全局 Python 包、不下载代码。先用 `--version` 确认入口；Python 缺失时明确说明，不能把 WindowsApps 的 Python 占位程序当成有效解释器。
+使用 Python 3.11+ 运行本技能目录下的 `scripts/launch.py`，后面直接跟 `genomet2t` 子命令。启动器从 `assets/` 中读取随附 wheel，在临时目录加载，不安装全局 Python 包、不下载代码。先用 `--version` 确认入口；Python 缺失时明确说明，不能把 WindowsApps 的 Python 占位程序当成有效解释器。
 
 ```bash
-python /path/to/genome-t2t/scripts/launch.py --version
-python /path/to/genome-t2t/scripts/launch.py stages
+python /path/to/genome-assembly-annotation/scripts/launch.py --version
+python /path/to/genome-assembly-annotation/scripts/launch.py stages
 ```
 
-将示例中的技能目录替换为本 `SKILL.md` 所在目录。用户明确指定另一版 genomeT2T 时，使用其指定环境并检查该版本的帮助，不能静默替换成随附版本。
+将示例中的技能目录替换为本 `SKILL.md` 所在目录。用户明确指定另一版工作流时，使用其指定环境并检查该版本的帮助，不能静默替换成随附版本。
 
 ## 依据请求行动
 
@@ -26,10 +28,10 @@ python /path/to/genome-t2t/scripts/launch.py stages
 - **排错或解释结果**：定位 `.genomet2t/runs/<运行编号>/run.json` 和该步骤日志，先解释首个实际失败点。结合输出文件定位问题；需要软件版本特有行为时核对官方说明，不能凭模板推断某个命令已经成功。
 
 ```bash
-python /path/to/genome-t2t/scripts/launch.py init /project/genomeT2T.toml
-python /path/to/genome-t2t/scripts/launch.py validate --config /project/genomeT2T.toml --stage hifi --check-files
-python /path/to/genome-t2t/scripts/launch.py run hifi --config /project/genomeT2T.toml --dry-run
-python /path/to/genome-t2t/scripts/launch.py run hifi --config /project/genomeT2T.toml
+python /path/to/genome-assembly-annotation/scripts/launch.py init /project/genomeT2T.toml
+python /path/to/genome-assembly-annotation/scripts/launch.py validate --config /project/genomeT2T.toml --stage hifi --check-files
+python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genomeT2T.toml --dry-run
+python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genomeT2T.toml
 ```
 
 ## 操作要点
@@ -41,6 +43,6 @@ python /path/to/genome-t2t/scripts/launch.py run hifi --config /project/genomeT2
 - `hic-prepare` 和 `hic-finalize` 必须分开；后者依赖人工保存的 `groups.review.assembly` 及真实的 `CHROMOSOME_MAP`。不能按序列顺序凭空假定染色体对应关系。
 - `filter` 没有污染参考时只复制所选组装。不能为得到“干净基因组”自动删除 rDNA 或所有重复 contig。检查污染匹配证据再解释筛选结果。
 - 失败后保留日志和已有产物；先明确失败原因及重跑目录的影响，再重试，不在同一目录盲目连续重跑。此包没有自动断点续跑。修正应围绕当前失败和用户目标，不替用户更换生物学方案。
-- 报告包含配置位置、实际步骤、退出状态、日志和结果位置。区分已执行、仅预览、尚缺数据及需人工处理；名称包含 T2T 不等于产物已达到 T2T，也不能把候选端粒/着丝粒检测或 BUSCO 分数单独当成完整验证。
+- 报告包含配置位置、实际步骤、退出状态、日志和结果位置。区分已执行、仅预览、尚缺数据及需人工处理；工作流执行完成不等于产物已达到 T2T，也不能把候选端粒/着丝粒检测或 BUSCO 分数单独当成完整验证。
 
 创建此技能本身不要求发布 GitHub、上传测序数据或运行整套分析；以用户当前请求决定这些动作。

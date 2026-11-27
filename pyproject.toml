@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "genomet2t"
-version = "0.1.0"
-description = "Configurable Docker and Bash workflows for genome assembly and annotation"
+version = "0.1.1"
+description = "Genome Assembly and Annotation: configurable Docker and Bash workflows"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

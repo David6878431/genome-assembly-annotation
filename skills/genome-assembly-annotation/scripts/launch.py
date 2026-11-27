@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the genomeT2T CLI bundled with this skill, without a pip installation."""
+"""Run the Genome Assembly and Annotation CLI bundled with this skill, without a pip installation."""
 from pathlib import Path, PurePosixPath
 import stat
 import sys
@@ -22,12 +22,12 @@ def extract_wheel(wheel: Path, target: Path) -> None:
 
 def launch(argv: list[str] | None = None) -> int:
     if sys.version_info < (3, 11):
-        print("ERROR: genomeT2T requires Python 3.11 or newer.", file=sys.stderr)
+        print("ERROR: Genome Assembly and Annotation requires Python 3.11 or newer.", file=sys.stderr)
         return 2
     skill = Path(__file__).resolve().parents[1]
     wheels = sorted((skill / "assets").glob("genomet2t-*.whl"))
     if len(wheels) != 1:
-        print("ERROR: The skill must contain exactly one genomeT2T wheel in assets/.",
+        print("ERROR: The skill must contain exactly one genomet2t wheel in assets/.",
               file=sys.stderr)
         return 2
     try:
@@ -40,7 +40,7 @@ def launch(argv: list[str] | None = None) -> int:
             finally:
                 sys.path.remove(temporary)
     except (OSError, BadZipFile, ValueError) as error:
-        print(f"ERROR: Cannot load the bundled genomeT2T package: {error}", file=sys.stderr)
+        print(f"ERROR: Cannot load the bundled genomet2t package: {error}", file=sys.stderr)
         return 2
 
 

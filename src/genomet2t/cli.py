@@ -11,7 +11,7 @@ from .stages import STAGES, get_stage
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
-        prog="genomet2t", description="Run selected genome assembly and annotation stages.")
+        prog="genomet2t", description="Genome Assembly and Annotation: run selected assembly, evaluation and annotation stages.")
     root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = root.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="Write a TOML configuration template.")

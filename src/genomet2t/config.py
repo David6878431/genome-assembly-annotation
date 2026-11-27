@@ -67,7 +67,7 @@ def defaults() -> dict:
 
 def example_toml() -> str:
     lines = [
-        "# genomeT2T configuration. Replace REPLACE_ME before the relevant step.",
+        "# Genome Assembly and Annotation configuration. Replace REPLACE_ME before the relevant step.",
         "# Pipeline paths are inside the container when using --executor docker.",
         "# Docker host paths are relative to this TOML file, or absolute paths.",
         "[pipeline]",
