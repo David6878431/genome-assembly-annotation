@@ -2,7 +2,10 @@ from pathlib import Path
 import os
 
 share = Path('/opt/conda/share')
-for directory in share.glob('evidencemodeler*/EvmUtils'):
+evm_directories = list(share.glob('evidencemodeler*/EvmUtils'))
+evm_directories += list(Path('/opt/conda/opt').glob('evidencemodeler*/EvmUtils'))
+evm_directories += [Path('/opt/conda/bin/EvmUtils')]
+for directory in evm_directories:
     for script in directory.glob('*.pl'):
         link = Path('/usr/local/bin') / script.name
         if not link.exists():
