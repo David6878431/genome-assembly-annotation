@@ -2,6 +2,7 @@
 """Run the Genome Assembly and Annotation CLI bundled with this skill, without a pip installation."""
 from pathlib import Path, PurePosixPath
 import stat
+import os
 import sys
 import tempfile
 from zipfile import BadZipFile, ZipFile
@@ -25,22 +26,28 @@ def launch(argv: list[str] | None = None) -> int:
         print("ERROR: Genome Assembly and Annotation requires Python 3.11 or newer.", file=sys.stderr)
         return 2
     skill = Path(__file__).resolve().parents[1]
-    wheels = sorted((skill / "assets").glob("genomet2t-*.whl"))
+    wheels = sorted((skill / "assets").glob("genome_assembly_annotation-*.whl"))
     if len(wheels) != 1:
-        print("ERROR: The skill must contain exactly one genomet2t wheel in assets/.",
+        print("ERROR: The skill must contain exactly one genome-assembly-annotation wheel in assets/.",
               file=sys.stderr)
         return 2
     try:
-        with tempfile.TemporaryDirectory(prefix="genomet2t-skill-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="genome_assembly_annotation-skill-") as temporary:
             extract_wheel(wheels[0], Path(temporary))
             sys.path.insert(0, temporary)
+            previous_pythonpath = os.environ.get("PYTHONPATH")
+            os.environ["PYTHONPATH"] = temporary + (os.pathsep + previous_pythonpath if previous_pythonpath else "")
             try:
-                from genomet2t.cli import main
+                from genome_assembly_annotation.cli import main
                 return main(sys.argv[1:] if argv is None else argv)
             finally:
                 sys.path.remove(temporary)
+                if previous_pythonpath is None:
+                    os.environ.pop("PYTHONPATH", None)
+                else:
+                    os.environ["PYTHONPATH"] = previous_pythonpath
     except (OSError, BadZipFile, ValueError) as error:
-        print(f"ERROR: Cannot load the bundled genomet2t package: {error}", file=sys.stderr)
+        print(f"ERROR: Cannot load the bundled genome-assembly-annotation package: {error}", file=sys.stderr)
         return 2
 
 

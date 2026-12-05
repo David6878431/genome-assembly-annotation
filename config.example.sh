@@ -3,7 +3,7 @@
 # Do not edit env.sh. All paths are inside the running Linux container unless
 # explicitly passed to 00.docker.sh as HOST_* variables.
 
-workdir=/work/myt2t
+workdir=/work/analysis
 datadir=/work/data
 database=/work/database
 scriptsdir=/work/script
@@ -32,11 +32,11 @@ HIC_R1=/work/data/hic_R1.fq.gz
 HIC_R2=/work/data/hic_R2.fq.gz
 
 # Assembly stage inputs: point these to the output you want each stage to use.
-POLISH_INPUT=/work/myt2t/03.ONT_assembly_nextdenovo/out/03.ctg_graph/nd.asm.fasta
-INPUT_CONTIGS=/work/myt2t/05.hifiONT_assembly_hifiasm/hifiONT.fa
-SCAFFOLD_CONTIGS=/work/myt2t/07.rmimpurities/genome.final.fa
-SCAFFOLD_FASTA=/work/myt2t/08.ChromSyn/ragtag.scaffold.fasta
-FINAL_ASSEMBLY=/work/myt2t/10.polish_nextpolish/nextpolish_out/genome.nextpolish.fasta
+POLISH_INPUT=/work/analysis/03.ONT_assembly_nextdenovo/out/03.ctg_graph/nd.asm.fasta
+INPUT_CONTIGS=/work/analysis/05.hifiONT_assembly_hifiasm/hifiONT.fa
+SCAFFOLD_CONTIGS=/work/analysis/07.rmimpurities/genome.final.fa
+SCAFFOLD_FASTA=/work/analysis/08.ChromSyn/ragtag.scaffold.fasta
+FINAL_ASSEMBLY=/work/analysis/10.polish_nextpolish/nextpolish_out/genome.nextpolish.fasta
 GAPFILL_MODE=reads
 GAPFILL_ASSEMBLY=
 GAPFILL_MIN_READS=3
@@ -102,3 +102,15 @@ TRANSDECODER_UTIL=/share/work/biosoft/TransDecoder/latest/util
 GENOMETOOLS_BIN=/share/work/biosoft/genometools/genometools-v1.6.5/bin
 RACON=/share/work/biosoft/Racon/latest/build/bin/racon
 INTERPROSCAN=/work/database/InterProScan/latest/interproscan.sh
+
+# Portable annotation integration and explicit scientific settings.
+PIPELINE_PYTHON=python3
+MAX_INTRON_LENGTH=100000
+TRINITY_JACCARD_CLIP=0
+EVM_INCLUDE_RNA=1
+EVM_SEGMENT_SIZE=100000
+EVM_OVERLAP_SIZE=10000
+EVM_MIN_INTRON=20
+EVM_WEIGHT_GEMOMA=7
+EVM_WEIGHT_LIFTOFF=8
+EVM_WEIGHT_RNA=10

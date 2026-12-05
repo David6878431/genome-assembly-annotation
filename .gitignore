@@ -4,7 +4,7 @@ config.local.sh
 config.*.local.sh
 data/
 database/
-myt2t/
+analysis/
 results/
 logs/
 *.fastq
@@ -29,7 +29,10 @@ __pycache__/
 build/
 dist/
 .venv/
-genomeT2T.toml
-genomeT2T.*.toml
-!genomeT2T.example.toml
-.genomet2t/
+genome-assembly-annotation.toml
+genome-assembly-annotation.*.toml
+!genome-assembly-annotation.example.toml
+.genome-assembly-annotation/
+
+# Tiny controlled examples belong to the candidate source release.
+!examples/minimal/*.fastq

@@ -1,6 +1,7 @@
 """Execute selected workflow stages with an argv list, logs, and exit status."""
 from datetime import datetime, timezone
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -28,8 +29,8 @@ def build_command(config: PipelineConfig, stage: Stage, executor: str, shell_con
     command = ["docker", "run", "--rm", "--init"]
     if container_name:
         command += ["--name", container_name]
-    bindings = [(assets, "/opt/genomet2t", True),
-                (Path(shell_config), "/opt/genomet2t-config.sh", True)]
+    bindings = [(assets, "/opt/genome-assembly-annotation", True),
+                (Path(shell_config), "/opt/genome-assembly-annotation-config.sh", True)]
     bindings += [(host, target, False) for host, target in config.host_mounts()]
     for host, target, readonly in bindings:
         source = host.as_posix()
@@ -47,9 +48,9 @@ def build_command(config: PipelineConfig, stage: Stage, executor: str, shell_con
     )
     if not image or image.startswith("-") or any(c.isspace() for c in image):
         raise ConfigError("Docker image must be a nonempty image reference.")
-    command += ["--env", "GENOMET2T_CONFIG=/opt/genomet2t-config.sh",
-                "--workdir", "/opt/genomet2t", image,
-                "/bin/bash", f"/opt/genomet2t/{stage.script}", *stage.args]
+    command += ["--env", "GENOME_ASSEMBLY_ANNOTATION_CONFIG=/opt/genome-assembly-annotation-config.sh",
+                "--workdir", "/opt/genome-assembly-annotation", image,
+                "/bin/bash", f"/opt/genome-assembly-annotation/{stage.script}", *stage.args]
     return command
 
 
@@ -110,9 +111,14 @@ def run_stages(config: PipelineConfig, stages: list[Stage], executor: str = "doc
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     identifier = f"{stamp}-{uuid.uuid4().hex[:8]}"
     logs = (Path(log_dir).expanduser().resolve() if log_dir else
-            config.path.parent / ".genomet2t" / "runs") / identifier
+            config.path.parent / ".genome-assembly-annotation" / "runs") / identifier
     logs.mkdir(parents=True, exist_ok=False)
-    metadata = {"config": str(config.path), "executor": executor,
+    from . import __version__
+    metadata = {"schema": "genome_assembly_annotation.run/2", "package_version": __version__,
+                "config_sha256": hashlib.sha256(config.path.read_bytes()).hexdigest(),
+                "effective_shell_config_sha256": hashlib.sha256(config.shell_text(executor).encode()).hexdigest(),
+                "workflow_scripts_sha256": {s.script: hashlib.sha256((workflow_directory() / s.script).read_bytes()).hexdigest() for s in stages},
+                "config": str(config.path), "executor": executor,
                 "status": "running", "stages": []}
     report = logs / "run.json"
 
@@ -121,23 +127,23 @@ def run_stages(config: PipelineConfig, stages: list[Stage], executor: str = "doc
 
     save_report()
     try:
-        with tempfile.TemporaryDirectory(prefix="genomet2t-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="genome_assembly_annotation-") as temporary:
             shell_config = Path(temporary) / "config.sh"
             shell_config.write_text(config.shell_text(executor), encoding="utf-8", newline="\n")
             for index, stage in enumerate(stages, 1):
                 # Recheck per-stage files only just before running, as previous
                 # stages may be responsible for producing their input files.
                 config.validate([stage], executor, check_files=True)
-                container_name = f"genomet2t-{uuid.uuid4().hex[:12]}" if executor == "docker" else ""
+                container_name = f"genome_assembly_annotation-{uuid.uuid4().hex[:12]}" if executor == "docker" else ""
                 command = build_command(config, stage, executor, str(shell_config),
                                         workflow_directory(), bash, container_name)
                 log = logs / f"{index:02d}-{stage.name}.log"
-                entry = {"stage": stage.name, "status": "running", "log": str(log)}
+                entry = {"stage": stage.name, "status": "running", "log": str(log), "argv": command}
                 metadata["stages"].append(entry)
                 save_report()
                 print(f"[{stage.name}] log: {log}", flush=True)
                 env = os.environ.copy()
-                env["GENOMET2T_CONFIG"] = shell_config.as_posix()
+                env["GENOME_ASSEMBLY_ANNOTATION_CONFIG"] = shell_config.as_posix()
                 try:
                     code = _stream(command, env, config.path.parent, log)
                 except BaseException as error:

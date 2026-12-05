@@ -1,0 +1,24 @@
+[pipeline]
+workdir = "./results"
+datadir = "./data"
+database = "./database"
+scriptsdir = "/work/script"
+threads = 8
+PIPELINE_PYTHON = "python3"
+GEMOMA_JAR = "/share/work/biosoft/GeMoMa/GeMoMa-1.9/GeMoMa-1.9.jar"
+HOMOLOGY_REFERENCES = "./data/homology_references.tsv"
+REF_GENOME = "./database/Alyrata/Alyrata.nuclear.fna"
+REF_GFF = "./database/Alyrata/Alyrata.nuclear.coding.gff3"
+RNASEQ_R1 = "./data/SRR26905356.frozen_1.fastq.gz"
+RNASEQ_R2 = "./data/SRR26905356.frozen_2.fastq.gz"
+MAX_INTRON_LENGTH = 100000
+TRINITY_JACCARD_CLIP = 0
+TRINITY_MEMORY = "48G"
+EXPORT_TRAINING_SET = 0
+EVM_INCLUDE_RNA = 1
+EVM_SEGMENT_SIZE = 100000
+EVM_OVERLAP_SIZE = 10000
+EVM_MIN_INTRON = 20
+EVM_WEIGHT_GEMOMA = 7
+EVM_WEIGHT_LIFTOFF = 8
+EVM_WEIGHT_RNA = 10

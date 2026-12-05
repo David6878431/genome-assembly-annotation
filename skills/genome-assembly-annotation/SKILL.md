@@ -1,17 +1,17 @@
 ---
 name: genome-assembly-annotation
-description: 配置、检查和运行“基因组组装与注释”（原 genomeT2T）的 Python/Docker 工作流，解释组装、评估与注释日志和结果。用于 genomet2t 包、TOML 配置和配套流程脚本；不用于无关的通用生物学问答。
+description: 配置、检查和运行“Genome Assembly and Annotation”的 Python/Docker 工作流，解释组装、评估与注释日志和结果。用于 genome-assembly-annotation 包、TOML 配置和配套流程脚本；不用于无关的通用生物学问答。
 ---
 
-# 基因组组装与注释
+# Genome Assembly and Annotation
 
-把用户的数据和目标转成明确的配置及流程步骤，执行已获授权的工作，并依据真实产物解释结果。此技能附带 `genomet2t 0.1.1`，生信分析仍由外部软件或 Docker 镜像执行。
+把用户的数据和目标转成明确的配置及流程步骤，执行已获授权的工作，并依据真实产物解释结果。此技能附带 `genome-assembly-annotation 0.2.0`，生信分析仍由外部软件或 Docker 镜像执行。
 
-项目现名为“基因组组装与注释”（Genome Assembly and Annotation），原名 genomeT2T。兼容包与命令名 `genomet2t`、默认配置 `genomeT2T.toml`、日志目录 `.genomet2t` 和镜像标签保持原有约定。
+项目名为 Genome Assembly and Annotation。包与命令名为 `genome-assembly-annotation`，Python导入名为 `genome_assembly_annotation`，默认配置为 `genome-assembly-annotation.toml`，日志目录为 `.genome-assembly-annotation`，配置环境变量为 `GENOME_ASSEMBLY_ANNOTATION_CONFIG`。外部镜像采用实际可用的标签。
 
 ## 入口
 
-使用 Python 3.11+ 运行本技能目录下的 `scripts/launch.py`，后面直接跟 `genomet2t` 子命令。启动器从 `assets/` 中读取随附 wheel，在临时目录加载，不安装全局 Python 包、不下载代码。先用 `--version` 确认入口；Python 缺失时明确说明，不能把 WindowsApps 的 Python 占位程序当成有效解释器。
+使用 Python 3.11+ 运行本技能目录下的 `scripts/launch.py`，后面直接跟 `genome-assembly-annotation` 子命令。启动器从 `assets/` 中读取随附 wheel，在临时目录加载，不安装全局 Python 包、不下载代码。先用 `--version` 确认入口；Python 缺失时明确说明，不能把 WindowsApps 的 Python 占位程序当成有效解释器。
 
 ```bash
 python /path/to/genome-assembly-annotation/scripts/launch.py --version
@@ -25,13 +25,13 @@ python /path/to/genome-assembly-annotation/scripts/launch.py stages
 - **配置或方案**：定位用户已有 TOML，保留实际样本和镜像选择；没有配置时用 `init` 创建，不覆盖已有文件。按需阅读 [配置说明](references/configuration.md)。只索取所选步骤必需且无法从现有数据确定的信息。例如单独 HiFi 组装不需要用户提供 Hi-C 或近缘参考。
 - **选择流程**：根据已有 reads、已完成的产物及用户目标选分支。阅读 [流程衔接](references/routing.md) 处理混合组装、挂载或注释依赖；用 `stages` 获取完整入口名。编号不是自动依赖图。
 - **检查或执行**：对用户选定的步骤运行 `validate --stage`，必要时加 `--check-files`；随后用 `run ... --dry-run`核对镜像、输入和挂载。若用户已经授权实际运行，检查通过后继续执行，不把预览当成需要再次确认的审批。只要求预览/检查时不要启动分析。
-- **排错或解释结果**：定位 `.genomet2t/runs/<运行编号>/run.json` 和该步骤日志，先解释首个实际失败点。结合输出文件定位问题；需要软件版本特有行为时核对官方说明，不能凭模板推断某个命令已经成功。
+- **排错或解释结果**：定位 `.genome-assembly-annotation/runs/<运行编号>/run.json` 和该步骤日志，先解释首个实际失败点。结合输出文件定位问题；需要软件版本特有行为时核对官方说明，不能凭模板推断某个命令已经成功。
 
 ```bash
-python /path/to/genome-assembly-annotation/scripts/launch.py init /project/genomeT2T.toml
-python /path/to/genome-assembly-annotation/scripts/launch.py validate --config /project/genomeT2T.toml --stage hifi --check-files
-python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genomeT2T.toml --dry-run
-python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genomeT2T.toml
+python /path/to/genome-assembly-annotation/scripts/launch.py init /project/genome-assembly-annotation.toml
+python /path/to/genome-assembly-annotation/scripts/launch.py validate --config /project/genome-assembly-annotation.toml --stage hifi --check-files
+python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genome-assembly-annotation.toml --dry-run
+python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /project/genome-assembly-annotation.toml
 ```
 
 ## 操作要点
@@ -46,3 +46,9 @@ python /path/to/genome-assembly-annotation/scripts/launch.py run hifi --config /
 - 报告包含配置位置、实际步骤、退出状态、日志和结果位置。区分已执行、仅预览、尚缺数据及需人工处理；工作流执行完成不等于产物已达到 T2T，也不能把候选端粒/着丝粒检测或 BUSCO 分数单独当成完整验证。
 
 创建此技能本身不要求发布 GitHub、上传测序数据或运行整套分析；以用户当前请求决定这些动作。
+
+## 新版输入与证据核查
+
+需要检查选定原始序列内容时，在 validate 命令追加 --deep；该检查会扫描文件，额外产生 I/O。普通 validate 和 run 保留原有检查范围，不会自动调用深度扫描。独立 FASTA、四行 FASTQ 和配套 GFF 可用 inspect 检查；seal/verify 仅校验所列文件的字节身份，不判断生物学正确性，也不自动恢复任务。
+
+新版 EVM 适配器随包提供。PIPELINE_PYTHON 必须指向可运行 Python 3.11+ 的解释器；推荐使用安装同版 wheel 的项目虚拟环境。技能启动器在临时目录中加载 wheel，并为本地子进程传递该包路径；Docker 内仍需具备相应解释器与可访问包路径。已验证的完整注释部署为容器内 local 执行器，版本和挂载应按实际环境核查。MAX_INTRON_LENGTH、TRINITY_JACCARD_CLIP、EVM 分段、重叠及权重均为显式配置，不把酵母案例的参数自动套用于植物。

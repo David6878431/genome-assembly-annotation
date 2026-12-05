@@ -1,6 +1,6 @@
 # 基因组组装与注释配置要点
 
-兼容 Python 包 `genomet2t 0.1.1`。
+兼容 Python 包 `genome-assembly-annotation 0.2.0`。
 
 当需要创建、调整或核对 TOML 时读取。本说明按随附 wheel 的实际接口编写；其他版本以对应帮助和源码为准。
 
@@ -12,7 +12,7 @@ Python 命令读取 TOML，临时转成有引用保护的 Bash 配置传入脚�
 
 ```toml
 [pipeline]
-workdir = "/work/myt2t"
+workdir = "/work/analysis"
 datadir = "/work/data"
 database = "/work/database"
 scriptsdir = "/work/script"
@@ -53,7 +53,7 @@ annotation_image = "omicsclass/genome-annotation:v1.0"
 
 ## 路径和挂载
 
-- Docker：分析输入使用容器路径，四个分析目录不能含空白字符；宿主机可用 `C:/T2T/data` 之类路径。先确认 Docker 运行在哪台主机，bind mount 使用的是 daemon 主机路径。
+- Docker：分析输入使用容器路径，四个分析目录不能含空白字符；宿主机可用 `C:/GenomeAssemblyAnnotation/data` 之类路径。先确认 Docker 运行在哪台主机，bind mount 使用的是 daemon 主机路径。
 - Local：相对文件路径以 TOML 所在目录解析；程序在当前软件环境中执行。
 - `helpers` 仅在确有完整辅助脚本目录时设置。挂到 `scriptsdir` 会遮住镜像原有目录，不能以空目录代替缺失的辅助程序。
 - 挂载结果目录和输入/数据库目录需要预先存在；检查输入名、宿主机路径到容器路径的对应关系，不通过更改无关系统配置来掩盖路径错误。

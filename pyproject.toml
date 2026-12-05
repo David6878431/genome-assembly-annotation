@@ -3,10 +3,11 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "genomet2t"
-version = "0.1.1"
+name = "genome-assembly-annotation"
+version = "0.2.0"
 description = "Genome Assembly and Annotation: configurable Docker and Bash workflows"
 readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -15,7 +16,7 @@ classifiers = [
 ]
 
 [project.scripts]
-genomet2t = "genomet2t.cli:main"
+genome-assembly-annotation = "genome_assembly_annotation.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

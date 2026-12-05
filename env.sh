@@ -2,15 +2,15 @@
 # Common config loader and validation helpers for all pipeline stages.
 
 set -Ee -o pipefail
-_genomet2t_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-_genomet2t_config=${GENOMET2T_CONFIG:-"${_genomet2t_dir}/config.sh"}
-[[ -f "$_genomet2t_config" ]] || { printf 'ERROR: 缺少配置文件：%s；请复制 config.example.sh 为 config.sh 并填写。\n' "$_genomet2t_config" >&2; exit 1; }
+_genome_assembly_annotation_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+_genome_assembly_annotation_config=${GENOME_ASSEMBLY_ANNOTATION_CONFIG:-"${_genome_assembly_annotation_dir}/config.sh"}
+[[ -f "$_genome_assembly_annotation_config" ]] || { printf 'ERROR: 缺少配置文件：%s；请复制 config.example.sh 为 config.sh 并填写。\n' "$_genome_assembly_annotation_config" >&2; exit 1; }
 # shellcheck source=/dev/null
-source "$_genomet2t_config"
+source "$_genome_assembly_annotation_config"
 
 # Accept lower-case historical names and upper-case config keys. Defaults here
 # are container paths, not organism-specific scientific assumptions.
-workdir=${workdir:-${WORKDIR:-/work/myt2t}}
+workdir=${workdir:-${WORKDIR:-/work/analysis}}
 datadir=${datadir:-${DATADIR:-/work/data}}
 database=${database:-${DATABASE_DIR:-/work/database}}
 scriptsdir=${scriptsdir:-${SCRIPTS_DIR:-/work/script}}

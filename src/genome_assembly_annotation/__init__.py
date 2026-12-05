@@ -1,6 +1,6 @@
 """Genome assembly workflow configuration and execution."""
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 from .config import ConfigError, PipelineConfig, load_config
 from .stages import STAGES, Stage, get_stage

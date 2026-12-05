@@ -45,4 +45,4 @@ def get_stage(name: str) -> Stage:
     for stage in STAGES:
         if stage.name == name:
             return stage
-    raise ValueError(f"Unknown stage {name!r}; use 'genomet2t stages' to list stages.")
+    raise ValueError(f"Unknown stage {name!r}; use 'genome-assembly-annotation stages' to list stages.")

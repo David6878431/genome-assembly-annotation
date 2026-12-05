@@ -9,13 +9,16 @@ cd $workdir
 mkdir -p 18.PASA
 cd 18.PASA
 
-ln -s ../14.Repeat/4.RepeatMasker/genome.fa.masked ./genome.softmasked.fa
+[[ -e genome.softmasked.fa ]] || ln -s ../14.Repeat/4.RepeatMasker/genome.fa.masked ./genome.softmasked.fa
 
 contig=genome.softmasked.fa
 
 # 可靠的全长转录本为可选输入，不能将近缘物种 CDS 默认当作目标物种证据。
 est=${TRUSTED_TRANSCRIPTS:-}
 if [[ -n "$est" ]]; then require_file TRUSTED_TRANSCRIPTS; fi
+
+trinity_extra=()
+[[ "${TRINITY_JACCARD_CLIP:-0}" == 1 ]] && trinity_extra+=(--jaccard_clip)
 
 ####################有参的转录本预测############################################
 
@@ -25,20 +28,20 @@ samtools index  rnaseq.bam  #建立索引方便后续可视化
 stringtie rnaseq.bam   -p ${threads}   -o rnaseq.gtf
 
 # Trinity 基于基因组辅助的组装
-##  如果是真菌细菌小基因组 基因密度高 需要加参数 --jaccard_clip  ; 连特异性文库： --SS_lib_type RF
+##  如果是真菌细菌小基因组 基因密度高 需要加参数 "${trinity_extra[@]}"  ; 连特异性文库： --SS_lib_type RF
 Trinity  --genome_guided_bam rnaseq.bam  \
- --genome_guided_max_intron 100000 --max_memory "$TRINITY_MEMORY" --CPU $threads \
- --output trinity_gg_out --full_cleanup
+ --genome_guided_max_intron "$MAX_INTRON_LENGTH" --max_memory "$TRINITY_MEMORY" --CPU $threads \
+ --output trinity_gg_out --full_cleanup "${trinity_extra[@]}"
 
 ####################无参的转录本预测############################################
 
 
 # Trinity denovo 组装
-##  如果是真菌细菌小基因组 需要加参数 --jaccard_clip
+##  如果是真菌细菌小基因组 需要加参数 "${trinity_extra[@]}"
 Trinity --seqType fq --left "$RNASEQ_R1" --right "$RNASEQ_R2" --output trinity_tdn_out \
- --CPU $threads --full_cleanup --max_memory "$TRINITY_MEMORY"  #双端
+ --CPU $threads "${trinity_extra[@]}" --full_cleanup --max_memory "$TRINITY_MEMORY"  #双端
 
-##Trinity  --seqType fq  --output trinity_tdn_out_dir  --CPU $threads --full_cleanup --max_memory "$TRINITY_MEMORY"  --single $fq    #单端
+##Trinity  --seqType fq  --output trinity_tdn_out_dir  --CPU $threads "${trinity_extra[@]}" --full_cleanup --max_memory "$TRINITY_MEMORY"  --single $fq    #单端
 
 #denovo 组装的ID提取
 accession_extractor.pl < trinity_tdn_out.Trinity.fasta > tdn.accs
@@ -79,8 +82,10 @@ subcluster_builder.dbi:-m=50
 "  >alignAssembly.config
 
 #索引 与去污染 #identify poly-a tails using SeqClean
-export USER="${USER:-genomet2t}"   #seqclean 在docker 里面需要否则报错
+export USER="${USER:-genome_assembly_annotation}"   #seqclean 在docker 里面需要否则报错
+[[ -s "$database/UniVec/UniVec.nin" ]] || formatdb -i "$database/UniVec/UniVec" -p F
 seqclean all_transcripts.fasta -c ${threads} -n 10000  -v $database/UniVec/UniVec
+[[ -s all_transcripts.fasta.clean ]] || { echo "SeqClean did not produce a nonempty clean FASTA" >&2; exit 72; }
 
 #已知的全长转录本,提高权重
 full_length_args=()
@@ -98,7 +103,7 @@ fi
 #pasa_gff3_validator.pl ../03.Braker/transcripts.fasta.transdecoder.contig.gff3
 
 
-Launch_PASA_pipeline.pl "${full_length_args[@]}" -c alignAssembly.config -C -r -R -g genome.softmasked.fa -T  -t  all_transcripts.fasta.clean -u all_transcripts.fasta --CPU $threads --ALIGNERS blat,minimap2  --TRANSDECODER --TDN tdn.accs --MAX_INTRON_LENGTH 1000000
+Launch_PASA_pipeline.pl "${full_length_args[@]}" -c alignAssembly.config -C -r -R -g genome.softmasked.fa -T  -t  all_transcripts.fasta.clean -u all_transcripts.fasta --CPU $threads --ALIGNERS blat,minimap2  --TRANSDECODER --TDN tdn.accs --MAX_INTRON_LENGTH "$MAX_INTRON_LENGTH"
 
 # -f  指定可靠的全长转录本 ID 列表 导入注释结果
 # --stringent_alignment_overlap 30.0   真菌 细菌  基因密度高的基因组 设置
@@ -108,6 +113,10 @@ Launch_PASA_pipeline.pl "${full_length_args[@]}" -c alignAssembly.config -C -r -
 # 1.$DATABASE.pasa_assemblies.gff3 PASA装配结构结果
 # 2.$DATABASE.assemblies.fasta FASTA格式的PASA装配结果
 # 3.$DATABASE.pasa_alignment_assembly_building.ascii_illustrations.out：装配程序集的描述以及它们是如何从底层转录本比对中构建的
+
+# Export coding models on the completed PASA assemblies before optional training filters.
+pasa_asmbls_to_training_set.dbi --pasa_transcripts_fasta ./pasa.sqlite.assemblies.fasta --pasa_transcripts_gff3 ./pasa.sqlite.pasa_assemblies.gff3
+[[ -s pasa.sqlite.assemblies.fasta.transdecoder.genome.gff3 ]] || exit 73
 
 # 可选训练集导出；默认不运行。
 [[ "$EXPORT_TRAINING_SET" == 1 ]] || exit 0

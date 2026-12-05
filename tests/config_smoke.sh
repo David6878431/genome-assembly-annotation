@@ -5,13 +5,13 @@ project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 export TEST_ROOT=$scratch
-export GENOMET2T_CONFIG=$scratch/config.sh
-cp "$project/config.example.sh" "$GENOMET2T_CONFIG"
+export GENOME_ASSEMBLY_ANNOTATION_CONFIG=$scratch/config.sh
+cp "$project/config.example.sh" "$GENOME_ASSEMBLY_ANNOTATION_CONFIG"
 mkdir -p "$scratch/results" "$scratch/data" "$scratch/db" "$scratch/helpers"
 printf '>seq\nACGT\n' > "$scratch/data/input.fa"
 printf 'dummy\n' > "$scratch/data/reads.fq.gz"
 printf 'dummy\n' > "$scratch/tool.jar"
-cat >> "$GENOMET2T_CONFIG" <<EOF
+cat >> "$GENOME_ASSEMBLY_ANNOTATION_CONFIG" <<EOF
 workdir=$scratch/results
 datadir=$scratch/data
 database=$scratch/db
@@ -43,11 +43,11 @@ expect_failure() {
 }
 for script in "$project"/*.sh "$project"/tests/*.sh; do "$BASH" -n "$script"; done
 pass '所有 Bash 文件语法'
-expect_failure '缺少配置' env GENOMET2T_CONFIG="$scratch/missing" "$BASH" "$project/02.hifi_assembly_hifiasm.sh"
+expect_failure '缺少配置' env GENOME_ASSEMBLY_ANNOTATION_CONFIG="$scratch/missing" "$BASH" "$project/02.hifi_assembly_hifiasm.sh"
 pass '缺少配置明确报错'
-cp "$GENOMET2T_CONFIG" "$scratch/invalid.sh"
+cp "$GENOME_ASSEMBLY_ANNOTATION_CONFIG" "$scratch/invalid.sh"
 printf '\nthreads=0\n' >> "$scratch/invalid.sh"
-expect_failure 'threads 必须为正整数' env GENOMET2T_CONFIG="$scratch/invalid.sh" "$BASH" "$project/02.hifi_assembly_hifiasm.sh"
+expect_failure 'threads 必须为正整数' env GENOME_ASSEMBLY_ANNOTATION_CONFIG="$scratch/invalid.sh" "$BASH" "$project/02.hifi_assembly_hifiasm.sh"
 pass '非法线程数拒绝执行'
 nextDenovo() { cp "$1" "$TEST_ROOT/nextdenovo.cfg"; }
 nextPolish() { cp "$1" "$TEST_ROOT/nextpolish.cfg"; }
@@ -88,9 +88,9 @@ printf 'refA\t%s\t%s\nrefB\t%s\t%s\n' "$scratch/data/input.fa" "$scratch/data/in
 grep -qx 'i=refA' "$scratch/java.args" && grep -qx 'i=refB' "$scratch/java.args" || fail '未传递所有参考'
 pass 'GeMoMa 多参考清单传递'
 cat "$scratch/references.tsv" "$scratch/references.tsv" > "$scratch/duplicate.tsv"
-cp "$GENOMET2T_CONFIG" "$scratch/invalid.sh"
+cp "$GENOME_ASSEMBLY_ANNOTATION_CONFIG" "$scratch/invalid.sh"
 printf '\nHOMOLOGY_REFERENCES=%s/duplicate.tsv\n' "$scratch" >> "$scratch/invalid.sh"
-expect_failure '重复参考ID' env GENOMET2T_CONFIG="$scratch/invalid.sh" "$BASH" "$project/16.GeMoMa.sh"
+expect_failure '重复参考ID' env GENOME_ASSEMBLY_ANNOTATION_CONFIG="$scratch/invalid.sh" "$BASH" "$project/16.GeMoMa.sh"
 pass 'GeMoMa 拒绝重复参考 ID'
 "$BASH" "$project/17.liftoff.sh"
 grep -qx "$scratch/data/input.fa" "$scratch/liftoff.args" || fail '未传递通用参考'

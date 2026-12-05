@@ -10,15 +10,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from genomet2t.cli import main
-from genomet2t.config import ConfigError, example_toml, load_config
-from genomet2t.runner import StageFailure, build_command, preview, run_stages
-from genomet2t.stages import STAGES, Stage, get_stage
+from genome_assembly_annotation.cli import main
+from genome_assembly_annotation.config import ConfigError, example_toml, load_config
+from genome_assembly_annotation.runner import StageFailure, build_command, preview, run_stages
+from genome_assembly_annotation.stages import STAGES, Stage, get_stage
 
 
 class PackageTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="genomet2t-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="genome_assembly_annotation-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.path = self.root / "sample.toml"
@@ -39,7 +39,7 @@ class PackageTests(unittest.TestCase):
         self.path.write_text(example_toml(), encoding="utf-8")
         config = load_config(self.path)
         config.validate([get_stage("hifi")], "docker")
-        from genomet2t.assets import workflow_directory
+        from genome_assembly_annotation.assets import workflow_directory
         for stage in STAGES:
             self.assertTrue((workflow_directory() / stage.script).is_file(), stage.name)
         self.assertEqual(config.pipeline["TRNASCAN_OPTIONS"], ["-E", "-G"])
@@ -83,12 +83,12 @@ class PackageTests(unittest.TestCase):
                                 self.root)
         self.assertIn("omicsclass/genome-annotation:v1.0", command)
         mount = next(arg for arg in command if "result folder" in arg)
-        self.assertIn("dst=/work/myt2t", mount)
-        self.assertEqual(command[-1], "/opt/genomet2t/16.GeMoMa.sh")
+        self.assertIn("dst=/work/analysis", mount)
+        self.assertEqual(command[-1], "/opt/genome-assembly-annotation/16.GeMoMa.sh")
 
     def test_reserved_or_overlapping_mounts_fail(self):
         for values in ({"workdir": "/opt"}, {"workdir": "/work", "datadir": "/work/data"},
-                       {"database": "/work/myt2t"}):
+                       {"database": "/work/analysis"}):
             with self.subTest(values=values), self.assertRaises(ConfigError):
                 self.config(values).validate([], "docker")
 
@@ -98,16 +98,16 @@ class PackageTests(unittest.TestCase):
             plan = preview(config, [get_stage("hifi")], "docker")
         self.assertEqual(plan[0]["stage"], "hifi")
         self.assertFalse((self.root / "results").exists())
-        self.assertFalse((self.root / ".genomet2t").exists())
+        self.assertFalse((self.root / ".genome-assembly-annotation").exists())
 
     def test_hic_manual_review_boundary(self):
         with self.assertRaisesRegex(ConfigError, "manual Juicebox review"):
             run_stages(self.config(), [get_stage("hic-prepare"), get_stage("hic-finalize")])
 
     def test_sourced_values_are_inert_and_arrays_keep_argument_boundaries(self):
-        bash = os.environ.get("GENOMET2T_TEST_BASH")
+        bash = os.environ.get("GENOME_ASSEMBLY_ANNOTATION_TEST_BASH")
         if not bash:
-            self.skipTest("Set GENOMET2T_TEST_BASH to an available Bash executable.")
+            self.skipTest("Set GENOME_ASSEMBLY_ANNOTATION_TEST_BASH to an available Bash executable.")
         value = "$(printf INJECTED); 'quoted value'"
         config = self.config({"species": value, "TRNASCAN_OPTIONS": ["-E", "-G"]})
         script = self.root / "generated.sh"
@@ -125,7 +125,7 @@ class PackageTests(unittest.TestCase):
                     ("workdir", "datadir", "database", "scriptsdir")}
         config = self.config(pipeline)
         stages = [Stage(name, f"{name}.py", "test") for name in ("first", "bad", "last")]
-        with patch("genomet2t.runner.workflow_directory", return_value=self.root):
+        with patch("genome_assembly_annotation.runner.workflow_directory", return_value=self.root):
             with redirect_stdout(io.StringIO()), self.assertRaises(StageFailure) as error:
                 run_stages(config, stages, "local", sys.executable, self.root / "logs")
         self.assertEqual(error.exception.returncode, 7)
