@@ -1,0 +1,47 @@
+name: Publish open container environments
+on:
+  workflow_dispatch:
+  push:
+    branches: [publish-open-containers]
+    paths: ['containers/open/**', '.github/workflows/publish-open-images.yml', '.dockerignore']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [assembly, annotation]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build from pinned public base
+        env:
+          ROLE: ${{ matrix.role }}
+        run: |
+          docker build --build-arg PROFILE="$ROLE" --build-arg REVISION="$GITHUB_SHA" -f containers/open/Dockerfile -t "gaa-test:$ROLE" .
+      - name: Run native smoke checks and package tests
+        env:
+          ROLE: ${{ matrix.role }}
+        run: |
+          docker run --rm --network none "gaa-test:$ROLE" python /opt/genome-assembly-annotation/containers/open/smoke.py "$ROLE"
+          docker run --rm --network none -w /opt/genome-assembly-annotation "gaa-test:$ROLE" python -m unittest discover -s tests -p 'test_*.py'
+          docker run --rm --network none "gaa-test:$ROLE" python -c 'from pathlib import Path; assert not Path("/root/.welcome.sh").exists()'
+      - name: Publish validated image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROLE: ${{ matrix.role }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/$owner/genome-assembly-annotation-$ROLE"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "gaa-test:$ROLE" "$image:open-20261205"
+          docker tag "gaa-test:$ROLE" "$image:sha-${GITHUB_SHA}"
+          docker push "$image:open-20261205"
+          docker push "$image:sha-${GITHUB_SHA}"
+          docker image inspect "$image:open-20261205" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
+          docker logout ghcr.io

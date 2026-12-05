@@ -1,0 +1,19 @@
+name: base
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - setuptools>=68
+  - wheel
+  - minimap2=2.31
+  - samtools=1.21
+  - seqkit=2.14.0
+  - gffread=0.12.7
+  - liftoff=1.6.3
+  - gemoma=1.9
+  - evidencemodeler=2.1.0
+  - parafly
+  - repeatmasker=4.1.4
+  - rmblast
