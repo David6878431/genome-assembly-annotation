@@ -1,0 +1,42 @@
+{
+  "schema": "gaa.public-images/1",
+  "runtime_release": "open-20261205",
+  "workflow_package_version": "0.2.0",
+  "build_revision": "2ac5320ad5fbaa6c8bd02d83a89f441ceefe04ba",
+  "ci_run": "https://github.com/David6878431/genome-assembly-annotation/actions/runs/47531519058",
+  "base": "mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198",
+  "validation": {
+    "native_smoke_checks": "passed for both environments",
+    "package_unit_tests": 18,
+    "package_test_runs": 2,
+    "anonymous_manifest_and_config_access": "verified",
+    "biological_rerun": false
+  },
+  "images": [
+    {
+      "role": "assembly",
+      "image": "ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205",
+      "status": "public",
+      "anonymous_access": true,
+      "manifest_digest": "sha256:ecdee7cae6950ca3e97935e6dce4554025f4f99830ae795ddfc93fcf63a5317e",
+      "config_digest": "sha256:5a234cbacedc064f58fc928ab055ec41ca41abd8363ce35191b3655e5368bb6e",
+      "platform": "linux/amd64",
+      "build_revision": "2ac5320ad5fbaa6c8bd02d83a89f441ceefe04ba",
+      "compressed_layer_bytes": 1173953944,
+      "immutable_image": "ghcr.io/david6878431/genome-assembly-annotation-assembly@sha256:ecdee7cae6950ca3e97935e6dce4554025f4f99830ae795ddfc93fcf63a5317e"
+    },
+    {
+      "role": "annotation",
+      "image": "ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205",
+      "status": "public",
+      "anonymous_access": true,
+      "manifest_digest": "sha256:ac44a1e65aebc0e4ffb185b26c733e2ac495ee6792984a41acf96e479487d2bc",
+      "config_digest": "sha256:1fe68e4f46072b7b66255c308781ccd1687e6b1b25ecd65831df884325c195d3",
+      "platform": "linux/amd64",
+      "build_revision": "2ac5320ad5fbaa6c8bd02d83a89f441ceefe04ba",
+      "compressed_layer_bytes": 1238771325,
+      "immutable_image": "ghcr.io/david6878431/genome-assembly-annotation-annotation@sha256:ac44a1e65aebc0e4ffb185b26c733e2ac495ee6792984a41acf96e479487d2bc"
+    }
+  ],
+  "scope": "Independent open core runtimes; additional legacy stages and scientific databases remain separate"
+}

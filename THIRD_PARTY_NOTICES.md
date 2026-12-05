@@ -1,4 +1,6 @@
 Project code and project-authored adapters are licensed under MIT, as authorized by the rights holder on 2026-12-02. Existing source notices and scientific citations are retained. This license grant does not change the licenses of external scientific executables, container images, reference data, UniVec, Dfam or other databases, which are not included in the code distribution.
 
 Project: https://github.com/David6878431/genome-assembly-annotation
-No GitHub push, public release, registry upload or DOI registration has yet been performed for 0.2.0.
+The workflow 0.2.0 source, wheel and Skill were released on GitHub on 2026-12-05. The historical scientific environments and data are separate from this MIT code release.
+
+The independently rebuilt `open-20261205` runtime environments are documented in `containers/open/README.md`. They are built from the pinned public micromamba base and conda-forge/Bioconda packages. Each dependency retains its own license and notices; MIT applies to this project's code, not to all container contents. Package versions, license identifiers and archive identities are recorded in `/usr/local/share/gaa/environment-manifest.json` inside each published image. GeneMark and its keys, BLAT/pBLAT, private history, proprietary course helpers and study databases are not imported from the historical images. The local banner-removed historical images are not redistributed by this publication.

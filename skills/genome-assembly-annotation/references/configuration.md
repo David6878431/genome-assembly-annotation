@@ -26,11 +26,11 @@ workdir = "./results"
 datadir = "./data"
 database = "./database"
 helpers = ""
-assembly_image = "omicsclass/genome-t2t:v1.0"
-annotation_image = "omicsclass/genome-annotation:v1.0"
+assembly_image = "ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205"
+annotation_image = "ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205"
 ```
 
-这是路径与类型示例，运行 BUSCO 仍需填写 `BUSCO_LINEAGES`。可以填写多个所选谱系，如字符串数组，但名称和数据库版本必须与已准备的 lineage 相符。
+这是公开基础环境的路径与类型示例，运行 BUSCO 仍需填写 `BUSCO_LINEAGES` 并准备对应数据库。可以填写多个所选谱系，如字符串数组，但名称和数据库版本必须与已准备的 lineage 相符。随附0.2.0 wheel生成的默认镜像标签保留历史身份，使用公开环境时须显式设置上面两项。公开镜像仅配齐所列核心工具，不包含PASA、完整Hi-C或功能注释依赖；阶段范围和工具新路径以仓库 `containers/open/README.md` 为准，不自动替换正在运行的历史实验环境。
 
 ## 所选步骤需要的信息
 

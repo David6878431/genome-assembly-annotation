@@ -1,0 +1,20 @@
+# Public core runtime profile. Edit input filenames and host directories.
+# This profile does not enable all 26 workflow entrypoints.
+[pipeline]
+threads = 8
+HIFI_READS = "/work/data/sample.hifi.fq.gz"
+FINAL_ASSEMBLY = "/work/analysis/02.hifi_assembly_hifiasm/hifi.fa"
+QUAL_MODULES = "stats"
+# Leave blank to skip NG50, or supply a justified genome-size estimate in bp.
+GENOME_SIZE = ""
+PIPELINE_PYTHON = "/opt/conda/bin/python"
+GEMOMA_JAR = "/opt/gaa-tools/GeMoMa.jar"
+REPEATMASKER_DIR = "/opt/gaa-tools/RepeatMasker"
+
+[docker]
+workdir = "./results"
+datadir = "./data"
+database = "./database"
+helpers = ""
+assembly_image = "ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205"
+annotation_image = "ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205"

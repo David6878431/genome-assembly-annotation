@@ -10,7 +10,7 @@ Genome Assembly and Annotation是一套面向真核生物的可配置工作流�
 
 现在也提供可安装的 Python 包 `genome-assembly-annotation`（Python 3.11+），统一管理配置、步骤选择、Docker 调用和运行日志。Python 包会携带现有 Shell 分析脚本，组装和注释仍由镜像中的生信软件执行。
 
-> **Docker 镜像获取：** 使用 Docker 运行本流程需要相应的生信镜像。需要 Docker 镜像，请联系 [1394248709@qq.com](mailto:1394248709@qq.com)。镜像文件单独提供，未包含在 GitHub 仓库或 Python 安装包中。
+> **公开 Docker 环境：** 使用独立重建的无横幅基础环境，镜像地址、匿名拉取、工具范围和数据库准备见 [公开镜像说明](containers/open/README.md)。这两个环境从公开基础镜像及可分发软件包构建，不继承历史课程镜像层。完整旧流程及论文冻结环境与新公开环境分别记录。
 
 ## Codex 技能：Genome Assembly and Annotation
 
@@ -57,11 +57,11 @@ workdir = "./results"
 datadir = "./data"
 database = "./database"
 helpers = ""
-assembly_image = "omicsclass/genome-t2t:v1.0"
-annotation_image = "omicsclass/genome-annotation:v1.0"
+assembly_image = "ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205"
+annotation_image = "ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205"
 ```
 
-以上展示 HiFi 单独组装所需的关键配置；完整模板由 `init` 生成。输入 FASTQ 应放到宿主机 `data` 目录，映射后才是 `/work/data/sample.hifi.fq.gz`。先准备这些目录，再检查和运行：
+以上展示公开 HiFi 环境所需的关键配置；也可复制 [完整的公开环境示例](examples/open-runtime.toml)。现有0.2.0安装包的 `init` 默认值保留历史镜像身份，使用公开环境时必须显式替换上面两项镜像地址。输入 FASTQ 应放到宿主机 `data` 目录，映射后才是 `/work/data/sample.hifi.fq.gz`。先准备这些目录，再检查和运行：
 
 ```bash
 mkdir -p results data database
@@ -104,19 +104,26 @@ TOML 是 Python 命令的配置格式。下文的 `config.sh` 和 `00.docker.sh`
 
 面向真核生物的基因组组装与注释脚本。流程按阶段运行，支持 HiFi、ONT、Illumina、Hi-C 和 RNA-seq 数据；每个样本的路径、物种信息和分析参数集中写在 `config.sh`，运行脚本会在所需参数或文件缺失时停止并报错。
 
-本仓库提供流程脚本，不包含测序数据、参考基因组、数据库、容器镜像或第三方辅助程序。脚本主要按 `omicsclass/genome-t2t:v1.0` 和 `omicsclass/genome-annotation:v1.0` 镜像中的软件布局编写；运行前要确认所用镜像具备相应软件和数据库。`/share/work/biosoft` 是原镜像中的软件目录，其他镜像需在配置中更新工具路径。
+本仓库提供流程脚本，不包含测序数据、参考基因组或大型数据库。新公开环境的依赖范围见 [工具与阶段边界](containers/open/README.md#scope-and-external-requirements)。旧版阶段脚本仍有历史软件布局和外部辅助程序要求；`/share/work/biosoft` 属于历史环境，新环境使用 `/opt/conda` 及明确提供的 `/opt/gaa-tools` 路径。不能仅凭镜像可启动认定全部26个入口的依赖齐备。
 
 ## Docker 使用
 
-组装镜像及注释镜像可通过上述邮箱联系获取。取得离线镜像压缩包后，在运行 Docker 的宿主机导入；注释流程还需要导入对应的注释镜像：
+在运行 Docker 的宿主机匿名拉取两个公开基础环境：
 
 ```bash
-# 替换为实际镜像文件路径
-docker load --input "/path/to/genome-t2t-v1.0.tar.gz"
+docker pull ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205
+docker pull ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205
 docker image ls
 ```
 
-以导入结果显示的实际镜像名和标签设置 TOML 的 `[docker].assembly_image`、`[docker].annotation_image`。直接使用下方 Shell 入口时，可通过环境变量 `ASSEMBLY_IMAGE`、`ANNOTATION_IMAGE` 覆盖镜像标签；压缩包文件名不一定等于镜像标签。
+将上述地址写入 TOML 的 `[docker].assembly_image`、`[docker].annotation_image`。直接使用下方 Shell 入口前，显式覆盖历史默认标签：
+
+```bash
+export ASSEMBLY_IMAGE=ghcr.io/david6878431/genome-assembly-annotation-assembly:open-20261205
+export ANNOTATION_IMAGE=ghcr.io/david6878431/genome-assembly-annotation-annotation:open-20261205
+```
+
+这两个公开基础环境没有包含完整PASA、Hi-C、补缺及功能注释依赖。历史论文配置需要相应冻结环境；额外阶段需要按公开镜像说明另行安装和验证。
 
 在安装并运行 Docker 的 Linux 宿主机上，进入本仓库目录。先为组装结果、输入数据和数据库准备宿主机目录：
 
