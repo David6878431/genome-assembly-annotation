@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as d:
         run(['busco', '--version'])
     else:
         gff = d/'genes.gff3'
-        gff.write_text('##gff-version 3\nchr1\ttest\tgene\t1\t9\t.\t+\t.\tID=g1\nchr1\ttest\tmRNA\t1\t9\t.\t+\t.\tID=t1;Parent=g1\nchr1\ttest\texon\t1\t9\t.\t+\t.\tParent=t1\nchr1\ttest\tCDS\t1\t9\t.\t+\t0\tParent=t1\n')
+        gff.write_text('##gff-version 3\nchr1\ttest\tgene\t1\t9\t.\t+\t.\tID=g1\nchr1\ttest\tmRNA\t1\t9\t.\t+\t.\tID=t1;Parent=g1\nchr1\ttest\texon\t1\t9\t.\t+\t.\tID=e1;Parent=t1\nchr1\ttest\tCDS\t1\t9\t.\t+\t0\tID=c1;Parent=t1\n')
         protein = d/'protein.fa'
         run(['gffread', str(gff), '-g', str(fasta), '-y', str(protein)])
         assert protein.stat().st_size > 0
