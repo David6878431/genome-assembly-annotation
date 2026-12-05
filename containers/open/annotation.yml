@@ -15,5 +15,6 @@ dependencies:
   - gemoma=1.9
   - evidencemodeler=2.1.0
   - parafly
-  - repeatmasker=4.2.4
-  - rmblast
+  - repeatmasker=4.1.9
+  - rmblast=2.14.1
+  - blast=2.16.0
